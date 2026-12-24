@@ -1,0 +1,10 @@
+numpy>=1.26
+scipy>=1.11
+soxr>=0.3
+librosa>=0.10
+
+# used by original_code/rapport6.py, the method it is compared with
+matplotlib>=3.8
+mutagen>=1.47
+pydub>=0.25.1
+PyWavelets>=1.4

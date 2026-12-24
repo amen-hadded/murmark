@@ -1,0 +1,110 @@
+{
+ "files": 200,
+ "processed": 199,
+ "failed": [
+  {
+   "file": 196,
+   "error": "ValueError: Impossible d'insérer correctement le watermark dans les limites de modulation."
+  }
+ ],
+ "quality": {
+  "snr": {
+   "dct": {
+    "mean": 43.3775,
+    "median": 43.112,
+    "min": 29.6068,
+    "max": 57.5345
+   },
+   "dwt_dct": {
+    "mean": 41.0905,
+    "median": 40.3012,
+    "min": 28.0369,
+    "max": 56.2634
+   }
+  },
+  "psnr": {
+   "dct": {
+    "mean": 63.9192,
+    "median": 66.5321,
+    "min": 45.8841,
+    "max": 67.8477
+   },
+   "dwt_dct": {
+    "mean": 61.6322,
+    "median": 66.4168,
+    "min": 40.8152,
+    "max": 67.8477
+   }
+  },
+  "mse": {
+   "dct": {
+    "mean": 1.0945e-06,
+    "median": 2.22222e-07,
+    "min": 1.64148e-07,
+    "max": 2.57985e-05
+   },
+   "dwt_dct": {
+    "mean": 3.8451e-06,
+    "median": 2.28204e-07,
+    "min": 1.64148e-07,
+    "max": 8.2886e-05
+   }
+  },
+  "ncc": {
+   "dct": {
+    "mean": 0.999922,
+    "median": 0.999976,
+    "min": 0.999452,
+    "max": 0.999999
+   },
+   "dwt_dct": {
+    "mean": 0.999891,
+    "median": 0.999953,
+    "min": 0.999215,
+    "max": 0.999999
+   }
+  }
+ },
+ "messages_read": {
+  "aac": {
+   "dct": 70,
+   "dwt_dct": 73
+  },
+  "highpass": {
+   "dct": 198,
+   "dwt_dct": 194
+  },
+  "mp3": {
+   "dct": 179,
+   "dwt_dct": 163
+  },
+  "noise": {
+   "dct": 182,
+   "dwt_dct": 157
+  },
+  "resample": {
+   "dct": 2,
+   "dwt_dct": 131
+  }
+ },
+ "favourable_quality_measures_pct (fig. 4.6)": {
+  "dct": 70.8543,
+  "dwt_dct": 29.1457,
+  "equal": 0.0
+ },
+ "favourable_attacks_pct (fig. 4.8)": {
+  "dct": 49.1457,
+  "dwt_dct": 32.4623,
+  "equal": 18.392
+ },
+ "embedding_strength": {
+  "dct": {
+   "mean": 0.0173869,
+   "max": 0.12
+  },
+  "dwt_dct": {
+   "mean": 0.0276884,
+   "max": 0.22
+  }
+ }
+}

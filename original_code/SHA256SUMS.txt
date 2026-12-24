@@ -1,0 +1,1 @@
+e79234b177a1fe9fcb6b629b00e3ba6aaccee27d51f11667564e7f4fe23253ae *rapport6.py

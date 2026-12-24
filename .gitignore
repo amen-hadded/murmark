@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+.venv/
+
+# your sounds and your measurements stay on your computer
+/sons/
+/dev_audio/
+/corpus/
+/results/run_*/

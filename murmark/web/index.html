@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="jour" class="attente">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17191a">
+<title>Murmark, audio watermark bench</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/i18n.js" defer></script>
+<script src="/static/app.js" type="module"></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" width="0" height="0">
+  <symbol id="g-lire" viewBox="0 0 24 24"><path d="M6 3.5 20.5 12 6 20.5z"/></symbol>
+  <symbol id="g-pause" viewBox="0 0 24 24"><path d="M5.5 4h4.6v16H5.5zM13.9 4h4.6v16h-4.6z"/></symbol>
+  <symbol id="g-debut" viewBox="0 0 24 24"><path d="M4.5 4h3.4v16H4.5zM20 4v16L8.8 12z"/></symbol>
+  <symbol id="g-fermer" viewBox="0 0 24 24"><path d="M6.4 4 12 9.6 17.6 4 20 6.4 14.4 12l5.6 5.6-2.4 2.4-5.6-5.6L6.4 20 4 17.6 9.6 12 4 6.4z"/></symbol>
+  <symbol id="g-tri" viewBox="0 0 24 24"><path d="M3 7h18L12 18z"/></symbol>
+</svg>
+
+<header class="barre">
+  <h1 class="titre">Murmark <span>banc de tatouage audio</span></h1>
+  <div class="transport" role="group" aria-label="Commandes d'écoute">
+    <button type="button" class="t-lire" id="b-lire" title="Lecture ou pause (Espace)"><svg class="g"><use href="#g-lire"/></svg></button>
+    <button type="button" class="t-debut" id="b-debut" title="Revenir au début (Début)"><svg class="g"><use href="#g-debut"/></svg></button>
+    <div class="temps" aria-label="Position"><b id="t-cur">0:00.0</b><span id="t-dur">0:00.0</span></div>
+    <span class="t-piste" id="t-piste"></span>
+    <button type="button" class="t-mot" id="b-boucle" aria-pressed="false" title="Répéter la sélection (L)">Boucle</button>
+    <label class="t-vol" title="Volume d'écoute"><span class="sr">Volume d'écoute</span><input type="range" id="volume" min="0" max="100" value="85"></label>
+  </div>
+  <p class="etat" id="etat" role="status" aria-live="polite"></p>
+  <nav class="liens" aria-label="Documentation">
+    <button type="button" data-ouvre="principe">Principe</button>
+    <button type="button" data-ouvre="journal">Journal</button>
+    <button type="button" data-ouvre="aide">Aide</button>
+  </nav>
+  <div class="langues" id="langues" role="radiogroup" aria-label="Langue">
+    <button type="button" role="radio" data-lang="en" aria-checked="true" aria-label="English">EN</button>
+    <button type="button" role="radio" data-lang="fr" aria-checked="false" aria-label="Français">FR</button>
+  </div>
+  <button type="button" class="nuit" id="b-nuit" aria-pressed="false" title="Papier sombre, encres claires (N)">Nuit</button>
+</header>
+
+<main class="banc" id="banc">
+  <div class="tete-vue">
+    <div class="vue-reglages" role="toolbar" aria-label="Affichage">
+      <div class="choix" id="c-mode" role="radiogroup" aria-label="Représentation">
+        <button type="button" role="radio" data-v="sona" aria-checked="true">Spectre</button>
+        <button type="button" role="radio" data-v="onde" aria-checked="false">Onde</button>
+        <button type="button" role="radio" data-v="deux" aria-checked="false">Les deux</button>
+      </div>
+      <label class="menu" title="Écart de niveau entre le blanc et l'encre pleine"><span class="sr">Plage de niveau</span>
+        <select id="plage"><option>50 dB</option><option>60 dB</option><option selected>70 dB</option><option>80 dB</option><option>100 dB</option></select></label>
+      <button type="button" class="touche" id="b-bande" aria-pressed="true" title="Montrer la bande qui porte le filigrane (B)">Bande</button>
+    </div>
+    <div class="regle" id="regle"><canvas aria-hidden="true"></canvas>
+      <div class="ascenseur" id="ascenseur" hidden><i></i></div></div>
+    <div class="vue-zoom" role="group" aria-label="Zoom">
+      <button type="button" id="b-moins" title="Zoom arrière (−)">−</button>
+      <button type="button" id="b-plus" title="Zoom avant (+)">+</button>
+      <button type="button" id="b-tout" title="Montrer tout le son (0)" hidden>Tout</button>
+    </div>
+  </div>
+
+  <section class="ligne ouverte" id="l-orig" data-k="orig" aria-labelledby="nom-orig">
+    <div class="bloc"><button type="button" class="ecoute" data-ecoute="orig"><svg class="g"><use href="#g-lire"/></svg></button>
+      <button type="button" class="nom" aria-expanded="true" aria-controls="r-orig"><b id="nom-orig">Original</b><span class="resume" id="s-orig"></span></button></div>
+    <div class="reglages" id="r-orig">
+      <div class="ouvrir"><button type="button" class="plein" id="b-fichier">Ouvrir un fichier</button><p>ou déposez un son n'importe où sur la page. Il reste sur cet ordinateur.</p></div>
+      <div class="envoi" id="envoi" hidden><i></i></div>
+      <div id="exemples"></div>
+      <input type="file" id="f-source" accept="audio/*,.wav,.mp3,.flac,.m4a,.aac,.ogg,.opus,.wma,.aiff" hidden>
+    </div>
+    <div class="feuille"><div class="bande" data-bande="orig"></div><div class="legende" id="g-orig"></div></div>
+    <div class="marge"><canvas class="axe" aria-hidden="true"></canvas><a class="wav" data-wav="orig" hidden>WAV</a><button type="button" class="wav png" data-png="orig" title="Enregistrer cette image en PNG" hidden>PNG</button></div>
+  </section>
+
+  <section class="ligne" id="l-marque" data-k="marque" aria-labelledby="nom-marque">
+    <div class="bloc"><button type="button" class="ecoute" data-ecoute="marque"><svg class="g"><use href="#g-lire"/></svg></button>
+      <button type="button" class="nom" aria-expanded="false" aria-controls="r-marque"><b id="nom-marque">Marqué</b><span class="resume" id="s-marque"></span></button></div>
+    <form class="reglages" id="r-marque" autocomplete="off">
+      <div class="champ"><span class="et" id="et-methode">Méthode</span>
+        <div><div class="choix" id="c-methode" role="radiogroup" aria-labelledby="et-methode"></div>
+          <p class="note"><span id="n-methode"></span> <button type="button" class="lien" data-ouvre="principe">Voir le schéma</button></p></div></div>
+      <div class="champ"><span class="et" id="et-message">Message</span>
+        <div><div class="choix" id="c-message" role="radiogroup" aria-labelledby="et-message">
+            <button type="button" role="radio" data-v="fiche" aria-checked="true">Auteur et date</button>
+            <button type="button" role="radio" data-v="libre" aria-checked="false">Texte libre</button></div></div></div>
+      <div class="champ fiche"><label class="et" for="m-auteur">Auteur</label><div><input type="text" id="m-auteur" maxlength="60" spellcheck="false"></div></div>
+      <div class="champ fiche"><div class="et"><label for="m-date">Date</label> <button type="button" class="lien" id="b-maintenant">Maintenant</button></div>
+        <div><input type="datetime-local" id="m-date" step="1"></div></div>
+      <div class="champ libre" hidden><label class="et" for="m-texte">Texte</label><div><textarea id="m-texte" rows="3" spellcheck="false"></textarea></div></div>
+      <div class="champ"><span class="et">Inséré</span>
+        <div><code class="ligne-message" id="m-apercu"></code>
+          <canvas class="code-bits" id="m-bits" role="img" aria-label="Bits du message"></canvas>
+          <p class="note" id="n-message"></p></div></div>
+      <div class="champ"><label class="et" for="m-cle">Clé secrète</label>
+        <div class="avec"><input type="password" id="m-cle" spellcheck="false" placeholder="par défaut"><button type="button" class="touche" data-voir="m-cle">Montrer</button>
+          <svg class="rosace" id="rosace-m" viewBox="-50 -50 100 100" title="Dessinée à partir de la clé : même clé, même figure"></svg></div></div>
+      <div class="champ optimisee"><span class="et" id="et-profil">Force</span><div><div class="choix" id="c-profil" role="radiogroup" aria-labelledby="et-profil"></div></div></div>
+      <div class="champ optimisee"><label class="et" for="m-format">Format</label>
+        <div><select id="m-format"><option value="auto">Automatique</option><option value="compact">Compact, 48 octets</option><option value="texte">Texte, 80 octets</option></select></div></div>
+      <div class="actions"><button type="submit" class="plein" id="b-inserer">Insérer</button><a class="touche" data-wav="marque" hidden>Enregistrer en WAV</a></div>
+    </form>
+    <div class="feuille"><div class="bande" data-bande="marque"></div><div class="legende">
+      <div class="choix" id="c-vue-marque" role="radiogroup" aria-label="Montrer">
+        <button type="button" role="radio" data-v="marque" aria-checked="true">Marqué</button>
+        <button type="button" role="radio" data-v="transparence" aria-checked="false" title="Le filigrane, amplifié, à travers le son d'origine pâli (T)">Par transparence</button>
+        <button type="button" role="radio" data-v="filigrane" aria-checked="false" title="La différence entre le marqué et l'original (4)">Filigrane seul</button></div>
+      <button type="button" class="touche" id="b-aveugle" title="Entendez-vous le filigrane ? Dix essais pour le savoir.">Test à l'aveugle</button>
+      <div class="mesures" id="g-marque"></div></div></div>
+    <div class="marge"><canvas class="axe" aria-hidden="true"></canvas><a class="wav" data-wav="marque" hidden>WAV</a><button type="button" class="wav png" data-png="marque" title="Enregistrer cette image en PNG" hidden>PNG</button></div>
+  </section>
+
+  <section class="ligne" id="l-test" data-k="test" aria-labelledby="nom-test">
+    <div class="bloc"><button type="button" class="ecoute" data-ecoute="test"><svg class="g"><use href="#g-lire"/></svg></button>
+      <button type="button" class="nom" aria-expanded="false" aria-controls="r-test"><b id="nom-test">Attaqué</b><span class="resume" id="s-test"></span></button></div>
+    <div class="reglages" id="r-test">
+      <ol class="baie" id="baie"></ol>
+      <div class="ajout" id="ajout"></div>
+    </div>
+    <div class="feuille"><div class="bande" data-bande="test"></div><div class="legende">
+      <div class="choix" id="c-vue-test" role="radiogroup" aria-label="Montrer">
+        <button type="button" role="radio" data-v="test" aria-checked="true">Attaqué</button>
+        <button type="button" role="radio" data-v="surimpression" aria-checked="false" title="Marqué et attaqué imprimés l'un sur l'autre (O)">Surimpression</button></div>
+      <div class="mesures" id="g-test"></div></div></div>
+    <div class="marge"><canvas class="axe" aria-hidden="true"></canvas><a class="wav" data-wav="test" hidden>WAV</a><button type="button" class="wav png" data-png="test" title="Enregistrer cette image en PNG" hidden>PNG</button></div>
+  </section>
+
+  <section class="ligne" id="l-lecture" data-k="lecture" aria-labelledby="nom-lecture">
+    <div class="bloc"><span class="ecoute temoin" id="temoin" aria-hidden="true"><i></i></span>
+      <button type="button" class="nom" aria-expanded="false" aria-controls="r-lecture"><b id="nom-lecture">Message</b><span class="resume" id="s-lecture"></span></button></div>
+    <div class="reglages" id="r-lecture">
+      <div class="champ"><span class="et" id="et-cible">Lire dans</span><div><div class="choix" id="c-cible" role="radiogroup" aria-labelledby="et-cible"></div></div></div>
+      <div class="champ"><label class="et" for="x-methode">Méthode</label><div><select id="x-methode"></select></div></div>
+      <div class="champ optimisee-x"><label class="et" for="x-cle">Clé secrète</label>
+        <div class="avec"><input type="password" id="x-cle" spellcheck="false" placeholder="par défaut"><button type="button" class="touche" data-voir="x-cle">Montrer</button>
+          <svg class="rosace" id="rosace-x" viewBox="-50 -50 100 100"></svg></div></div>
+      <p class="note cle-note" id="n-cle"></p>
+      <div class="actions"><button type="button" class="plein" id="b-lire-message">Relire</button><button type="button" class="touche" id="b-externe">Lire un autre fichier</button></div>
+      <input type="file" id="f-externe" accept="audio/*,.wav,.mp3,.flac,.m4a,.aac,.ogg,.opus,.wma,.aiff" hidden>
+      <div class="passees" id="passees" hidden><h3>Lectures précédentes</h3><ol id="hist"></ol></div>
+    </div>
+    <div class="feuille"><div class="bande" data-bande="lu"></div><div class="legende mesures" id="g-lu"></div><div class="resultat" id="lu-long"></div></div>
+    <div class="marge"><canvas class="axe" aria-hidden="true"></canvas></div>
+  </section>
+
+  <section class="ligne" id="l-banc" data-k="banc" aria-labelledby="nom-banc">
+    <div class="bloc"><span class="ecoute temoin" aria-hidden="true"></span>
+      <button type="button" class="nom" aria-expanded="false" aria-controls="r-banc"><b id="nom-banc">Banc d'essai</b><span class="resume" id="s-banc"></span></button></div>
+    <div class="reglages" id="r-banc">
+      <div class="actions haut"><button type="button" class="plein" id="b-banc">Lancer le banc</button><button type="button" class="touche" id="b-stop" hidden>Arrêter</button><button type="button" class="touche" id="b-choisir" aria-expanded="false" aria-controls="listes">Choisir les essais</button></div>
+      <p class="note" id="n-banc"></p>
+      <div class="listes" id="listes"><h3>Méthodes</h3><div class="coches" id="b-methodes"></div>
+      <div class="titre-liste"><h3>Attaques</h3><span><button type="button" class="lien" data-bsel="tout">Toutes</button> <button type="button" class="lien" data-bsel="rapport">Celles du rapport</button> <button type="button" class="lien" data-bsel="rien">Aucune</button></span></div>
+      <div class="coches" id="b-attaques"></div></div>
+    </div>
+    <div class="feuille"><div class="court" id="mat-court"></div><div class="matrice" id="mat-long"></div>
+      <div class="legende"><div class="actions"><button type="button" class="touche" id="b-csv">Tableau CSV</button><button type="button" class="touche" id="b-fiche">Imprimer la fiche</button></div><div class="mesures" id="g-banc"></div></div></div>
+    <div class="marge"></div>
+  </section>
+</main>
+
+<nav class="pied" aria-label="Documentation">
+  <p class="note">Touchez un nom pour ouvrir ses réglages.</p>
+  <button type="button" data-ouvre="principe">Principe</button>
+  <button type="button" data-ouvre="journal">Journal</button>
+  <button type="button" data-ouvre="aide">Aide</button>
+</nav>
+
+<div class="depot" id="depot" hidden><p>Déposez le son ici</p></div>
+<div class="avis" id="avis"></div>
+<div class="bulle" id="bulle" role="tooltip" hidden></div>
+
+<dialog id="d-principe" class="large" aria-labelledby="t-principe">
+  <header><h2 id="t-principe">Principe des méthodes</h2><div class="choix" id="c-principe" role="radiogroup" aria-label="Méthode"></div><button type="button" class="fermer" data-fermer title="Fermer (Échap)"><svg class="g"><use href="#g-fermer"/></svg></button></header>
+  <div class="schema" id="schema" tabindex="0"></div>
+  <p class="note" id="n-principe"></p>
+</dialog>
+
+<dialog id="d-aveugle" aria-labelledby="t-aveugle">
+  <header><h2 id="t-aveugle">Test à l'aveugle</h2><button type="button" class="fermer" data-fermer title="Fermer (Échap)"><svg class="g"><use href="#g-fermer"/></svg></button></header>
+  <div class="abx">
+    <p>X est l'original ou le marqué, tiré au sort à chaque essai. Passez de l'un à l'autre autant que vous voulez, puis répondez.</p>
+    <div class="abx-image"><canvas id="abx-bande" aria-hidden="true"></canvas><i id="abx-tete"></i></div>
+    <div class="abx-choix" id="abx-choix">
+      <button type="button" data-q="a" aria-pressed="false"><kbd>A</kbd><span>Original</span></button>
+      <button type="button" data-q="b" aria-pressed="false"><kbd>B</kbd><span>Marqué</span></button>
+      <button type="button" data-q="x" aria-pressed="false"><kbd>X</kbd><span>À deviner</span></button></div>
+    <div class="abx-questions" id="abx-questions"><b>X, c'est :</b> <button type="button" class="touche" data-rep="0">l'original</button> <button type="button" class="touche" data-rep="1">le marqué</button> <button type="button" class="lien" id="abx-stop" hidden>S'arrêter là</button></div>
+    <div class="abx-cases" id="abx-cases" role="img"></div>
+    <div id="abx-fin" hidden></div>
+    <p class="note" id="abx-passage"></p>
+  </div>
+</dialog>
+
+<dialog id="d-journal" aria-labelledby="t-journal">
+  <header><h2 id="t-journal">Journal</h2><button type="button" class="fermer" data-fermer title="Fermer (Échap)"><svg class="g"><use href="#g-fermer"/></svg></button></header>
+  <ol class="journal" id="journal"></ol>
+</dialog>
+
+<dialog id="d-aide" aria-labelledby="t-aide">
+  <header><h2 id="t-aide">Aide</h2><button type="button" class="fermer" data-fermer title="Fermer (Échap)"><svg class="g"><use href="#g-fermer"/></svg></button></header>
+  <div class="aide">
+    <p>Chaque ligne est un état du même son. Cliquez sur son nom pour l'ouvrir, sur le triangle pour l'écouter. Tout changement en haut se répercute jusqu'au message lu.</p>
+    <h3>Sur les spectrogrammes</h3>
+    <dl class="touches">
+      <dt>Cliquer</dt><dd>placer la tête de lecture ; hors du passage surligné, cela l'efface</dd>
+      <dt>Glisser</dt><dd>surligner un passage</dd>
+      <dt>Molette, pincer</dt><dd>zoomer sous le pointeur</dd>
+      <dt>Maj + molette</dt><dd>avancer ou reculer dans le temps</dd>
+      <dt>Double clic</dt><dd>zoomer sur le passage surligné, ou tout montrer</dd>
+      <dt>Trait rouge</dt><dd>coupure d'un filtre : le glisser règle l'attaque</dd>
+      <dt>Au doigt</dt><dd>une fois zoomé, glisser fait défiler ; pour surligner, glisser sur la règle</dd>
+    </dl>
+    <h3>Au clavier</h3>
+    <dl class="touches">
+      <dt><kbd>Espace</kbd></dt><dd>lecture ou pause</dd>
+      <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>écouter l'original, le marqué, l'attaqué, le filigrane seul</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>reculer, avancer d'une seconde (cinq avec Maj)</dd>
+      <dt><kbd>L</kbd> <kbd>Z</kbd> <kbd>Échap</kbd></dt><dd>répéter le passage, zoomer dessus, l'effacer</dd>
+      <dt><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd></dt><dd>zoom avant, arrière, tout le son</dd>
+      <dt><kbd>M</kbd></dt><dd>spectre, onde, les deux</dd>
+      <dt><kbd>T</kbd> <kbd>O</kbd></dt><dd>filigrane par transparence, surimpression</dd>
+      <dt><kbd>B</kbd> <kbd>N</kbd></dt><dd>bande du filigrane, papier sombre</dd>
+    </dl>
+    <h3>Ce que mesurent les chiffres</h3>
+    <dl class="touches">
+      <dt>SNR</dt><dd>Niveau du son par rapport à celui du filigrane.</dd>
+      <dt>NMR</dt><dd>Niveau du filigrane par rapport au seuil de masquage estimé. Sous 0 dB, il reste en moyenne inaudible. C'est une estimation inspirée de PEAQ, pas un test d'écoute.</dd>
+      <dt>z des pilotes</dt><dd>Force avec laquelle le filigrane est détecté. Le décodage n'est tenté qu'à partir de z = 4 ; le message, lui, est vérifié par un CRC-32.</dd>
+    </dl>
+    <p class="note fin"><span>Tout se passe sur cet ordinateur : aucun son n'est envoyé ailleurs.</span></p>
+  </div>
+</dialog>
+</body>
+</html>
