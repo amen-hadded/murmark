@@ -6,6 +6,11 @@
 
 Murmark hides a message in the sound itself, a different one in each copy. Cut the file, turn it into MP3, filter it, add noise: the message can still be read, without the original.
 
+[![MIT licence](https://img.shields.io/badge/licence-MIT-1f3fb0)](#licence)
+[![Python 3.12 or 3.13](https://img.shields.io/badge/python-3.12_or_3.13-1f3fb0)](#try-it)
+[![Works offline](https://img.shields.io/badge/works-offline-1f3fb0)](#try-it)
+[![The page speaks English and French](https://img.shields.io/badge/page-English%2C_Fran%C3%A7ais-1f3fb0)](README.fr.md)
+
 ![The story in four lines. Your song. Copy 7 gets its own message: "Copy 7 of 10, for Alex". The copy is found online, with 3 seconds cut off and compressed to MP3. Murmark reads: "Copy 7 of 10, for Alex"](docs/demo.webp)
 
 <sub>Alex is made up. The rest is real: an example sound of the project, marked, cut, turned into MP3 at 64 kb/s, then read by the program. About three pieces of the message out of ten come out wrong, and the error correction still gives the exact text.</sub>
@@ -22,7 +27,11 @@ Murmark hides a message in the sound itself, a different one in each copy. Cut t
 
 ## Try it
 
-You need [Python](https://www.python.org/downloads/) 3.10, 3.11 or 3.12, and [ffmpeg](https://ffmpeg.org/).
+You need [Python](https://www.python.org/downloads/) 3.12 or 3.13, and [ffmpeg](https://ffmpeg.org/download.html), which reads and writes the sound files:
+
+- on Windows, `winget install Gyan.FFmpeg`, then open a new terminal;
+- on macOS, `brew install ffmpeg`;
+- on Debian or Ubuntu, `sudo apt install ffmpeg python3-tk`.
 
 ```bash
 git clone https://github.com/amen-hadded/murmark
@@ -47,7 +56,7 @@ python -m murmark embed song.mp3 copy7.wav --text "Copy 7 of 10, for Alex" --key
 python -m murmark extract copy7.wav --key "my secret"
 ```
 
-Always choose your own key: the default one is in this code, so anyone could read the message. On Linux, also install `python3-tk`. So far, the project has only been tried on Windows 11 with Python 3.12.
+Always choose your own key: the default one is in this code, so anyone could read the message. So far, the project has only been tried on Windows 11, with Python 3.12 and 3.13.
 
 ## Your turn: who leaked this one?
 
@@ -107,7 +116,7 @@ Murmark starts from the watermarking method of my final-year project, for my bac
 
 ## Help it get better
 
-The most useful thing you can bring is a change that erases the message. [Tell me about it](https://github.com/amen-hadded/murmark/issues/new): what was done to the sound, how long it was, and what the program said.
+The most useful thing you can bring is a change that erases the message. [Tell me about it](https://github.com/amen-hadded/murmark/issues/new/choose): what was done to the sound, how long it was, and what the program said. [CONTRIBUTING.md](CONTRIBUTING.md) says how to run the tests and what can be changed.
 
 If you find it useful, a star helps other people to find it.
 
@@ -124,3 +133,9 @@ If you find it useful, a star helps other people to find it.
 pip install pytest
 python -m pytest tests -q
 ```
+
+## Licence
+
+Murmark is under the [MIT licence](LICENSE): you can use it, change it and share it, for free or not, as long as the licence stays with it. The folder `original_code/` is not covered: it holds the code of my final-year project, kept only for the comparison.
+
+To cite this work, use the "Cite this repository" button or [CITATION.cff](CITATION.cff).

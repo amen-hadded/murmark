@@ -1,0 +1,43 @@
+name: A message that was lost
+description: Something was done to the sound, and Murmark cannot read the message any more
+title: "Lost after: "
+body:
+  - type: markdown
+    attributes:
+      value: Thank you. A change that erases the message is the best way to make Murmark better. You can write in English or in French.
+  - type: textarea
+    id: change
+    attributes:
+      label: What was done to the sound?
+      description: The format and its bitrate, the software or the website it went through, a cut, a filter, noise, a change of speed...
+      placeholder: Sent with a messaging application, which turned it into Opus at 32 kb/s
+    validations:
+      required: true
+  - type: input
+    id: sound
+    attributes:
+      label: What was the sound, and how long was it?
+      placeholder: Speech, mono, 40 seconds
+    validations:
+      required: true
+  - type: dropdown
+    id: answer
+    attributes:
+      label: What did Murmark say?
+      options:
+        - Nothing found, or watermark lost
+        - Watermark present, message unreadable
+        - A wrong message
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What did it print?
+      description: What the command "extract" prints, or the pilot detection (z) that the page shows.
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: If you attach a sound
+      options:
+        - label: I have the right to share it.

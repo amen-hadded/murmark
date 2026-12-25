@@ -7,6 +7,11 @@
 Murmark cache un message dans le son lui-même, différent dans chaque copie. Coupez le fichier, convertissez-le en MP3,
 filtrez-le, ajoutez du bruit : le message se relit encore, sans l'original.
 
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-1f3fb0)](#8-licence)
+[![Python 3.12 ou 3.13](https://img.shields.io/badge/python-3.12_ou_3.13-1f3fb0)](#1-installer-et-lancer)
+[![Marche hors connexion](https://img.shields.io/badge/marche-hors_connexion-1f3fb0)](#1-installer-et-lancer)
+[![La page est en français et en anglais](https://img.shields.io/badge/page-fran%C3%A7ais%2C_English-1f3fb0)](README.md)
+
 ![L'histoire en quatre lignes. Votre chanson. La copie 7 reçoit son message : « Copy 7 of 10, for Alex ». La copie est retrouvée en ligne, coupée de 3 secondes et comprimée en MP3. Murmark lit : « Copy 7 of 10, for Alex »](docs/demo.webp)
 
 <sub>Alex est inventé. Le reste est vrai : un son d'exemple du projet, marqué, coupé, converti en MP3 à 64 kb/s, puis relu par
@@ -32,9 +37,15 @@ Cette page est plus détaillée que la [version anglaise](README.md).
 
 ## 1. Installer et lancer
 
-Il faut Python 3.10, 3.11 ou 3.12 (la version 3.13 a retiré un module dont pydub a besoin) et
-[ffmpeg](https://ffmpeg.org/) dans le PATH. Sous Linux, ajouter `python3-tk`. Le projet n'a été essayé que sous Windows 11,
-avec Python 3.12.
+Il faut [Python](https://www.python.org/downloads/) 3.12 ou 3.13, et [ffmpeg](https://ffmpeg.org/download.html), qui lit et
+écrit les fichiers son :
+
+- sous Windows, `winget install Gyan.FFmpeg`, puis ouvrir un nouveau terminal ;
+- sous macOS, `brew install ffmpeg` ;
+- sous Debian ou Ubuntu, `sudo apt install ffmpeg python3-tk`.
+
+Le projet n'a été essayé que sous Windows 11, avec Python 3.12 et 3.13. Les versions plus anciennes ne lisent pas le code
+d'origine, qui sert à la comparaison.
 
 ```bash
 git clone https://github.com/amen-hadded/murmark
@@ -266,3 +277,14 @@ processus (`--workers`).
 | `original_code/rapport6.py` | le code du rapport |
 | `eval/`, `results/` | campagnes de mesure et résultats |
 | `tests/` | 33 tests |
+
+## 8. Licence
+
+Murmark est sous [licence MIT](LICENSE) : vous pouvez l'utiliser, le modifier et le partager, gratuitement ou non, tant que la
+licence reste avec lui. Le dossier `original_code/` n'est pas concerné : il contient le code de mon projet de fin d'études,
+gardé seulement pour la comparaison.
+
+Pour citer ce travail : le bouton « Cite this repository » ou [CITATION.cff](CITATION.cff).
+
+Le plus utile à apporter est un traitement qui efface le message : [dites-le-moi](https://github.com/amen-hadded/murmark/issues/new/choose),
+en français ou en anglais. [CONTRIBUTING.md](CONTRIBUTING.md) explique comment lancer les tests et ce qui peut être changé.

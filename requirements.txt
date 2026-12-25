@@ -8,3 +8,4 @@ matplotlib>=3.8
 mutagen>=1.47
 pydub>=0.25.1
 PyWavelets>=1.4
+audioop-lts>=0.2.1; python_version >= "3.13"  # a module that pydub needs, removed from Python 3.13

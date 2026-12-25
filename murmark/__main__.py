@@ -6,6 +6,9 @@ import sys
 
 
 def main():
+    if sys.version_info < (3, 12):                         # une ligne de original_code/rapport6.py n'est pas lisible avant
+        print("Murmark needs Python 3.12 or later. / Murmark demande Python 3.12 ou plus récent.", file=sys.stderr)
+        return 2
     if sys.argv[1:2] and sys.argv[1] in ("embed", "extract", "inserer", "extraire"):
         from .cli import main as lancer
     else:

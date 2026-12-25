@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If this project helps your work, please cite it as below."
+type: software
+title: "Murmark: audio watermarking that survives MP3, AAC, noise and cuts"
+abstract: >-
+  Hides a message in a sound and reads it back without the original file, after a lossy compression, noise, a filter or a
+  cut. Compared with two other methods on 199 recordings and 15 changes.
+authors:
+  - family-names: Hadded
+    given-names: Amen Allah
+repository-code: "https://github.com/amen-hadded/murmark"
+license: MIT
+date-released: "2026-12-24"
+keywords:
+  - audio watermarking
+  - spread transform dither modulation
+  - modified discrete cosine transform
+  - turbo codes
