@@ -1,19 +1,34 @@
+<p align="right"><a href="README.md">English</a> | Français</p>
+
 # Murmark
 
-Cache un message dans un son et le relit **sans le fichier d'origine**, même après une compression MP3 ou AAC, du bruit,
-un filtre ou une coupe.
+**Dix personnes ont reçu votre chanson avant sa sortie. L'une d'elles l'a mise en ligne. Laquelle ?**
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/bench-night.webp">
-  <img src="docs/bench.webp" alt="Le banc d'essai : son d'origine, marqué, comprimé en MP3, puis message relu fragment par fragment">
-</picture>
+Murmark cache un message dans le son lui-même, différent dans chaque copie. Coupez le fichier, convertissez-le en MP3,
+filtrez-le, ajoutez du bruit : le message se relit encore, sans l'original.
 
-Le nom réunit deux mots anglais, *murmur* (murmure) et *mark* (marque). Le point de départ est la méthode de mon projet de
-fin d'études à Smart Tunisian Technoparks (S2T), pour ma licence à l'ISET'Com (2025), publiée dans
-[audio-watermarking](https://github.com/amen-hadded/audio-watermarking). Murmark rejoue d'abord le code d'origine et retrouve
-les chiffres du rapport, puis remplace la méthode par une autre, plus robuste, et compare les deux.
+![L'histoire en quatre lignes. Votre chanson. La copie 7 reçoit son message : « Copy 7 of 10, for Alex ». La copie est retrouvée en ligne, coupée de 3 secondes et comprimée en MP3. Murmark lit : « Copy 7 of 10, for Alex »](docs/demo.webp)
 
-[English version, shorter](README.md)
+<sub>Alex est inventé. Le reste est vrai : un son d'exemple du projet, marqué, coupé, converti en MP3 à 64 kb/s, puis relu par
+le programme. Environ trois fragments du message sur dix sont faux à l'arrivée, et le code correcteur rend quand même le texte exact.</sub>
+
+| | |
+|---:|:---|
+| **199&nbsp;sur&nbsp;199** | enregistrements rendent encore leur message après un MP3 ou un AAC à 128 kb/s. La meilleure des deux méthodes de départ : 179 après le MP3, 73 après l'AAC |
+| **198&nbsp;sur&nbsp;199** | quand la première seconde et demie est coupée. Avant : aucun |
+| **0** | message « trouvé » dans 200 enregistrements qui n'en portent pas |
+| **0,3&nbsp;s** | pour marquer une minute et demie de son, sur un ordinateur portable, sans carte graphique |
+| **0&nbsp;octet** | de vos sons ne quitte votre ordinateur |
+
+<sub>Ces comptes viennent de la version précédente de Murmark, qui corrige moins d'erreurs. La version actuelle a tourné sur 25 de
+ces enregistrements, tirés au hasard : elle a relu le message après chacun des 15 traitements.</sub>
+
+Le point de départ est la méthode de mon projet de fin d'études, pour ma licence à l'ISET'Com (2025), publiée dans
+[audio-watermarking](https://github.com/amen-hadded/audio-watermarking). Le code d'origine est ici, sans modification :
+rejoué, il rend les chiffres du rapport et montre où le message se perd (AAC, filtre passe-bas, coupe). Murmark a été écrit
+pour y résister. Son nom réunit deux mots anglais, *murmur* (murmure) et *mark* (marque).
+
+Cette page est plus détaillée que la [version anglaise](README.md).
 
 ## 1. Installer et lancer
 
@@ -22,7 +37,7 @@ Il faut Python 3.10, 3.11 ou 3.12 (la version 3.13 a retiré un module dont pydu
 avec Python 3.12.
 
 ```bash
-git clone https://github.com/amen-hadded/murmark.git
+git clone https://github.com/amen-hadded/murmark
 cd murmark
 pip install -r requirements.txt
 python -m murmark --lang fr
@@ -50,6 +65,15 @@ python -m murmark extraire marque.wav --cle "ma clé"
   pas été validé avec le code correcteur actuel.
 - Code de sortie : 0 si le message est trouvé, 1 sinon, 2 en cas d'erreur.
 
+### À vous : qui a fait fuiter cette copie ?
+
+[docs/leaked.mp3](docs/leaked.mp3) est une autre des dix copies. Elle a été coupée aux deux bouts, passée en mono et comprimée en
+MP3 à 64 kb/s. La clé est `ten copies`.
+
+```bash
+python -m murmark extraire docs/leaked.mp3 --cle "ten copies"
+```
+
 ## 2. La page
 
 Cinq lignes sur un même axe du temps, une par état du son. Chaque état a son encre, sur le modèle des sonagrammes imprimés
@@ -62,6 +86,11 @@ sur papier : plus c'est foncé, plus le niveau est élevé.
 | Attaqué | rouge | le son après les attaques choisies |
 | Message | vert | le message relu, fragment par fragment, puis le verdict |
 | Banc d'essai | gris | 19 attaques sur 3 méthodes, en un tableau |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/bench-night.webp">
+  <img src="docs/bench.webp" alt="La page : son d'origine, marqué, comprimé en MP3, puis message relu fragment par fragment">
+</picture>
 
 Un clic sur le nom d'une ligne l'ouvre. Le triangle la fait écouter, et l'on passe d'une ligne à l'autre au même instant.
 Un réglage modifié quelque part refait tout ce qui suit.
@@ -185,8 +214,10 @@ servent à comparer les méthodes entre elles, pas à prédire un taux de réuss
 | Graine fixe 42 | clé secrète (SHA-256) pour toutes les positions | sans la clé, rien n'est lisible |
 
 Le décodage n'est lancé que si les pilotes dépassent 4 écarts-types. Dans les essais, les sons marqués et relus sont tous
-au-dessus de 8 (chiffre déduit du plus faible score de pilotes, pas mesuré directement) ; les sons non marqués, ou lus avec
-une mauvaise clé, restent entre −1,5 et +1,5.
+au-dessus de 8 (chiffre déduit du plus faible score de pilotes, pas mesuré directement). Quand il n'y a rien à trouver, le score
+va de −1,0 à 2,5 sur la grille d'origine (60 mesures), et de 2,0 à 5,5 après la recherche du décalage, qui garde le meilleur de
+très nombreux essais (environ 150 mesures). Le CRC-32 écarte alors tout faux message, et la page n'annonce un filigrane illisible qu'à
+partir de 7.
 
 ## 5. Limites
 
@@ -194,7 +225,7 @@ une mauvaise clé, restent entre −1,5 et +1,5.
   compression dynamique forte.
 - **Bruit très fort** : à 6 ou 8 dB sous le signal, seuls 2 extraits sur 5 passent.
 - **Sons courts** : il faut au moins une copie entière du message, soit 5,4 s en format compact et 8,7 s pour 80 octets de
-  texte. Sur un extrait de parole de 20 s, 13 attaques sur 18 passent ; sur un extrait musical de 20 s, 15 sur 18 ; sur un
+  texte. Un extrait stéréo de 16 s a perdu son texte après un MP3 à 64 kb/s. Sur un extrait de parole de 20 s, 13 attaques sur 18 passent ; sur un extrait musical de 20 s, 15 sur 18 ; sur un
   morceau de 317 s, 18 sur 18 (un fichier chacun).
 - **Qualité** : aucun test d'écoute n'a été organisé. L'estimation utilisée s'appuie sur des principes proches de ceux de
   l'insertion, ce qui peut avantager Murmark dans cette mesure. Le SNR, lui, est plus bas que celui du rapport :
@@ -234,4 +265,4 @@ processus (`--workers`).
 | `murmark/original_adapter.py` | rejoue le code du rapport sans le modifier |
 | `original_code/rapport6.py` | le code du rapport |
 | `eval/`, `results/` | campagnes de mesure et résultats |
-| `tests/` | 31 tests |
+| `tests/` | 33 tests |

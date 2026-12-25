@@ -229,7 +229,7 @@
     <dl class="touches">
       <dt>SNR</dt><dd>Niveau du son par rapport à celui du filigrane.</dd>
       <dt>NMR</dt><dd>Niveau du filigrane par rapport au seuil de masquage estimé. Sous 0 dB, il reste en moyenne inaudible. C'est une estimation inspirée de PEAQ, pas un test d'écoute.</dd>
-      <dt>z des pilotes</dt><dd>Force avec laquelle le filigrane est détecté. Le décodage n'est tenté qu'à partir de z = 4 ; le message, lui, est vérifié par un CRC-32.</dd>
+      <dt>z des pilotes</dt><dd>Force avec laquelle le filigrane est détecté. Sans filigrane, le hasard peut donner jusqu'à 5 environ ; la page n'en annonce un qu'à partir de 7. Le message, lui, est vérifié par un CRC-32.</dd>
     </dl>
     <p class="note fin"><span>Tout se passe sur cet ordinateur : aucun son n'est envoyé ailleurs.</span></p>
   </div>

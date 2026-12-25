@@ -174,6 +174,16 @@ def test_command_line_in_english_and_french(tmp_path, capsys):
     assert "extension non gérée" in capsys.readouterr().err
 
 
+def test_the_leaked_copy_of_the_readme_gives_its_message(capsys):
+    """Le README donne ce fichier à lire. La réponse n'est pas écrite en clair dans le dépôt : ici, son empreinte."""
+    from murmark import cli
+    f = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "leaked.mp3"))
+    assert cli.main(["extract", f, "--key", "ten copies"]) == 0
+    lu = json.loads(capsys.readouterr().out)
+    assert hashlib.sha256(lu["message"].encode("utf-8")).hexdigest() == "546a4c244a727eab58edb92a681ebbadb05cd419bd1b6d922dc24b06f491ef54"
+    assert cli.main(["extract", f]) == 1                                                # sans la clé : rien
+
+
 def test_example_sounds_are_reproducible():
     from murmark import sons
     lot = sons.fabriquer()

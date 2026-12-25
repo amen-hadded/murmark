@@ -17,6 +17,9 @@ Quality measures:
   estimate inspired by PEAQ (`murmark/metrics.py`), not PEAQ itself and not a listening test.
 - **Frames above the threshold**: share of 46 ms frames where this estimate says the noise may be heard.
 
+The secret key chooses the positions of the message. The default key was changed after run_024: the current version was
+measured again on the corpus sample with the new one (run_025), the other campaigns used an earlier one.
+
 Section 3 also counts temporal masking (a loud sound hides what comes just after it). Sections 2 and 4 do not, so their
 values differ a little for the same embedding.
 
@@ -44,7 +47,7 @@ python eval/run_baseline.py --workers 4
 python eval/summarize_baseline.py results/run_NNN_baseline
 ```
 
-## 2. Comparison on the same corpus (run_009, run_013, run_022)
+## 2. Comparison on the same corpus (run_009, run_013, run_025)
 
 The same 200 files, with the five changes of the report and ten others. File 196, on which the original embedding fails, is left
 out: 199 files. The counts of DCT and DWT+DCT on the five changes of the report are exactly those of the report.
@@ -99,16 +102,16 @@ same 25 files:
 | MP3 128 kb/s, then noise and volume | 25 | 25 | 22 | 19 |
 | Mean SNR (dB) | 32.3 | 32.3 | 43.6 | 41.5 |
 | Mean noise-to-mask ratio (dB) | -13.9 | -13.9 | -8.1 | 2.8 |
-| Frames above the masking threshold (%) | 4.8 | 4.8 | 62.4 | 70.7 |
+| Frames above the masking threshold (%) | 4.9 | 4.8 | 62.4 | 70.7 |
 
 False detections in the 25 unmarked files: none. Twenty-five files are a small sample: the counts show that nothing was
 lost, not that the message can always be read.
 
 NMR and frames above the threshold are computed here without temporal masking (it was not measured for the original code in
 this campaign). Two files failed in the first campaigns for lack of memory, one for each code, and were run again alone
-(run_023, run_024). The first campaigns used the text shown in the report; runs 022 to 024 use the example text of this
-repository, of the same length. With the text of the report, this code gives the earlier figures again to the last digit
-(checked on one file).
+(run_023, run_024). The first campaigns used the text shown in the report; the runs from 022 on use the example text of this
+repository, of the same length. With the text of the report and the earlier key, this code gives the earlier figures again to
+the last digit (checked on one file).
 
 ```bash
 python eval/corpus_table.py

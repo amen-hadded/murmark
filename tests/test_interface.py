@@ -208,6 +208,13 @@ def test_insert_attack_and_read_with_each_method(page, marque):
     assert page.json("/api/tester", {"piste": d["marque"]["id"], "attaque": "aucune"})["identique"]
 
 
+def test_a_sound_without_watermark_is_not_announced_as_marked(page):
+    """La recherche du décalage garde le meilleur de très nombreux essais : ici, z dépasse 4 sans aucun filigrane."""
+    oud = page.json("/api/charger", {"exemple": page.json("/api/catalogue")["exemples"][1]["cle"]})
+    r = page.json("/api/extraire", {"piste": oud["id"], "methode": "optimisee", "cle": "cle 1 9"})
+    assert not r["trouve"] and 4 < r["z_pilotes"] < r["seuil_z"]
+
+
 def test_message_tape_of_the_optimized_method(page, marque):
     pid = marque["marque"]["id"]
     q = page.json("/api/extraire", {"piste": pid, "puces": True})["puces"]

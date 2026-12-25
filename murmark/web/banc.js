@@ -164,7 +164,7 @@ export function fiche() {
     const v = verdict(S.lu.r, S.lu.k), l = [[T("Résultat"), v.t + ". " + v.d]];
     if (S.lu.r.attendu) l.push([T("Inséré"), el("code", {text: S.lu.r.attendu})]);
     if (S.lu.r.message) l.push([T("Lu"), el("code", {text: S.lu.r.message})]);
-    if (S.lu.r.z_pilotes != null) l.push([T("z des pilotes"), nb(S.lu.r.z_pilotes, 1) + ", " + T("seuil de décodage : 4")]);
+    if (S.lu.r.z_pilotes != null) l.push([T("z des pilotes"), nb(S.lu.r.z_pilotes, 1) + ", " + T("seuil de détection : {0}", nb(S.lu.r.seuil_z || 7, 0))]);
     f.append(el("h2", {text: T("Message lu")}), el("table", {}, el("tbody", {}, l.map(([a, b]) => el("tr", {}, el("th", {text: a}), el("td", {}, b))))));
   }
   if (B.methodes.length) f.append(el("h2", {text: T("Banc d'essai")}), el("table", {}, el("thead", {}, el("tr", {}, el("th", {text: T("Attaque")}), B.methodes.map(m => el("th", {}, nomMethode(m), qualite(m))))),

@@ -18,7 +18,7 @@ export function verdict(r, k) {
   if (r.methode === "optimisee") {
     if (r.trouve && r.identique === false) return {e: "demi", c: T("Autre message"), t: T("Un autre message"), d: T("Le contrôle CRC-32 est bon, mais ce texte n'est pas celui inséré dans ce son.")};
     if (r.trouve) return {e: "oui", c: T("Message intact"), t: T("Message retrouvé intact"), d: r.identique ? T("Identique au message inséré, caractère pour caractère. Contrôle CRC-32 réussi.") : T("Contrôle CRC-32 réussi. Pas de message de référence pour comparer.")};
-    if ((r.z_pilotes || 0) >= (r.seuil_z || 4)) return {e: "demi", c: T("Message illisible"), t: T("Filigrane présent, message illisible"), d: T("Les pilotes sont détectés, mais aucun décodage ne passe le contrôle CRC-32.")};
+    if ((r.z_pilotes || 0) >= (r.seuil_z || 7)) return {e: "demi", c: T("Message illisible"), t: T("Filigrane présent, message illisible"), d: T("Les pilotes sont détectés, mais aucun décodage ne passe le contrôle CRC-32.")};
     return controle ? {e: "neutre", c: T("Aucun message"), t: T("Aucun filigrane"), d: T("C'est le résultat attendu : le son d'origine sert de témoin.")}
       : {e: "non", c: T("Message perdu"), t: T("Filigrane perdu"), d: T("Pilotes absents ou trop faibles : autre clé, autre méthode, ou son trop dégradé.")};
   }
@@ -85,7 +85,7 @@ export function montrerLecture() {
   $("s-lecture").textContent = T("lu dans : {0}", nomLu(k)) + (opt ? ", z " + nb(r.z_pilotes, 1) : "");
   if (S.puces) P.texteAttente("lu"); else P.texteAttente("lu", k === "orig" ? T("Le son d'origine ne porte aucun message.") : T("Message de départ inconnu : ses fragments ne peuvent pas être vérifiés."));
   lg.append(el("div", {class: "dit"}, el("p", {class: "verdict", text: v.t}), el("p", {class: "verdict-s", text: v.d})));
-  if (opt) lg.append(el("div", {class: "pilotes"}, el("span", {class: "mes"}, T("Détection des pilotes") + " ", el("b", {text: "z " + nb(r.z_pilotes, 1)})), jauge(r.z_pilotes || 0, r.seuil_z || 4)));
+  if (opt) lg.append(el("div", {class: "pilotes"}, el("span", {class: "mes"}, T("Détection des pilotes") + " ", el("b", {text: "z " + nb(r.z_pilotes, 1)})), jauge(r.z_pilotes || 0, r.seuil_z || 7)));
   const dl = el("dl", {class: "compare"}), b1 = el("canvas", {class: "code-bits", role: "img", "aria-label": T("Bits du message inséré")}), b2 = el("canvas", {class: "code-bits", role: "img", "aria-label": T("Bits du message lu")});
   if (r.attendu) dl.append(el("dt", {text: T("Inséré")}), el("dd", {}, el("code", {class: sansEspace(r.attendu) ? "serre" : null, text: r.attendu}), ref ? b1 : ""));
   dl.append(el("dt", {text: T("Lu")}), el("dd", {}, r.message ? compare(r.message, r.attendu) : el("span", {class: "note", text: T("rien")}), h || ref ? b2 : ""));

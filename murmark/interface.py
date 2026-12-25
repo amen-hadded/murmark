@@ -64,6 +64,8 @@ CTYPES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=ut
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
        "media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
 ORIG_LEN = 80                    # la méthode d'origine complète le texte à 80 caractères
+SEUIL_Z = 7.0                    # z des pilotes à partir duquel un filigrane illisible est annoncé. La recherche du décalage
+                                 # garde le meilleur de très nombreux essais : sans filigrane, z monte jusqu'à 5,5 (150 mesures)
 JOB = threading.Lock()           # un calcul lourd à la fois (l'original utilise le générateur global de numpy)
 
 # Bandes de tatouage. Murmark : Params.f_lo / f_hi (explicite). D'origine : indices 33-66 % de la DCT
@@ -958,7 +960,7 @@ def _extraire(x, sr, methode, cle=None, fmt="auto", profil="auto", attendu=None,
         r = cli.extraire_signal(x, sr, 80, cle, fmt, profil)
         out = {"trouve": r["trouvé"], "message": r["message"], "format": r["format"], "z_pilotes": r["z_pilotes"],
                "score_pilotes": r["score_pilotes"], "recherche_synchro": r["recherche_synchro"],
-               "decalage": r["décalage_échantillons"], "profil": r["profil"], "seuil_z": 4.0,
+               "decalage": r["décalage_échantillons"], "profil": r["profil"], "seuil_z": SEUIL_Z,
                "charge": _charge(r["message"], r["format"]) if r["trouvé"] else None}
     elif methode in ("dct", "dwt_dct"):
         txt, crc, err = extraire_origine(np.asarray(x, np.float64), methode)

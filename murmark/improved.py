@@ -56,7 +56,7 @@ class Params:
     sync_hz: tuple = (1000.0, 1800.0)  # v1 : groupes pilotes par fréquence ; v2 : len() = nb de pilotes
     beta: float = 0.6          # Delta = beta * sigma_perp
     dc_alpha: float = 1.0      # compensation de distorsion (1 = STDM pur)
-    key: str = "cle-secrete-S2T"
+    key: str = "murmark"       # clé par défaut, publique : en choisir une autre pour un usage réel
     min_sigma: float = 1e-6    # groupe quasi muet : pas d'insertion / poids nul
     dd_iters: int = 2          # passes de pondération dirigées par la décision
     dd_classes: int = 5        # classes de niveau (quantiles) par groupe pour la fiabilité
