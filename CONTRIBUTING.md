@@ -17,7 +17,8 @@ pip install -r requirements.txt pytest
 python -m pytest tests -q
 ```
 
-They need ffmpeg and take less than a minute on a laptop.
+They need ffmpeg and take less than a minute on a laptop. GitHub also runs them on Windows and Linux, for each pull
+request.
 
 ## Change something
 

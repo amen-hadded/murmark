@@ -7,6 +7,7 @@
 Murmark cache un message dans le son lui-même, différent dans chaque copie. Coupez le fichier, convertissez-le en MP3,
 filtrez-le, ajoutez du bruit : le message se relit encore, sans l'original.
 
+[![Tests](https://github.com/amen-hadded/murmark/actions/workflows/tests.yml/badge.svg?event=push)](https://github.com/amen-hadded/murmark/actions/workflows/tests.yml)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-1f3fb0)](#8-licence)
 [![Python 3.12 ou 3.13](https://img.shields.io/badge/python-3.12_ou_3.13-1f3fb0)](#1-installer-et-lancer)
 [![Marche hors connexion](https://img.shields.io/badge/marche-hors_connexion-1f3fb0)](#1-installer-et-lancer)
@@ -44,8 +45,9 @@ Il faut [Python](https://www.python.org/downloads/) 3.12 ou 3.13, et [ffmpeg](ht
 - sous macOS, `brew install ffmpeg` ;
 - sous Debian ou Ubuntu, `sudo apt install ffmpeg python3-tk`.
 
-Le projet n'a été essayé que sous Windows 11, avec Python 3.12 et 3.13. Les versions plus anciennes ne lisent pas le code
-d'origine, qui sert à la comparaison.
+À chaque changement, GitHub lance les tests sous Windows et Linux, avec Python 3.12 et 3.13. Ils ont aussi réussi sous macOS
+(Python 3.12, décembre 2026). La page elle-même n'a été utilisée que sous Windows 11 pour l'instant. Les versions plus
+anciennes de Python ne lisent pas le code d'origine, qui sert à la comparaison.
 
 ```bash
 git clone https://github.com/amen-hadded/murmark

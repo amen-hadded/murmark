@@ -1,0 +1,40 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.system }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # started by hand from the Actions page: macOS only. GitHub can run short of macOS machines, and the run then fails
+        system: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["macos-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: ffmpeg
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-tk
+      - name: ffmpeg
+        if: runner.os == 'macOS'
+        run: brew install ffmpeg
+      - name: ffmpeg
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg --yes --no-progress
+      - run: python -m pip install -r requirements.txt pytest
+      - run: python -m pytest tests -q

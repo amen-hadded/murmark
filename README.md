@@ -6,6 +6,7 @@
 
 Murmark hides a message in the sound itself, a different one in each copy. Cut the file, turn it into MP3, filter it, add noise: the message can still be read, without the original.
 
+[![Tests](https://github.com/amen-hadded/murmark/actions/workflows/tests.yml/badge.svg?event=push)](https://github.com/amen-hadded/murmark/actions/workflows/tests.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-1f3fb0)](#licence)
 [![Python 3.12 or 3.13](https://img.shields.io/badge/python-3.12_or_3.13-1f3fb0)](#try-it)
 [![Works offline](https://img.shields.io/badge/works-offline-1f3fb0)](#try-it)
@@ -56,7 +57,7 @@ python -m murmark embed song.mp3 copy7.wav --text "Copy 7 of 10, for Alex" --key
 python -m murmark extract copy7.wav --key "my secret"
 ```
 
-Always choose your own key: the default one is in this code, so anyone could read the message. So far, the project has only been tried on Windows 11, with Python 3.12 and 3.13.
+Always choose your own key: the default one is in this code, so anyone could read the message. At each change, GitHub runs the tests on Windows and Linux, with Python 3.12 and 3.13. They also passed on macOS (Python 3.12, December 2026). The page itself has only been used on Windows 11 so far.
 
 ## Your turn: who leaked this one?
 
